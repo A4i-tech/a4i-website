@@ -39,3 +39,13 @@ The export also brings back WordPress leftovers. After every re-export:
 - Delete the empty `window.location.href` files the export creates inside page directories (find them with `find . -name 'window.location.href'`)
 - External `target="_blank"` links need `rel="noopener noreferrer"`, and links to LinkedIn use `https://`
 - Do **not** delete `wp-content/cache/wpo-minify/`: the pages load their CSS and JS from it
+
+## CSP script hashes
+
+`_headers` carries a `Content-Security-Policy-Report-Only` whose `script-src` lists a SHA-256 hash for every inline `<script>` (including the import map and speculation rules). A hash only matches if the script text is identical, so after editing an inline script, or after any re-export, run:
+
+```
+node scripts/csp-hashes.mjs
+```
+
+and commit `_headers`. The `CSP hashes` workflow fails a PR if the list is stale (`--check`). `_headers` and `scripts/` are removed from the Pages artifact in `deploy.yml`.
