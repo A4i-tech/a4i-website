@@ -50,9 +50,11 @@ function collectHashes(root) {
     const html = readFileSync(file, 'utf8');
     for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       const [, attrs, body] = m;
-      if (/\bsrc\s*=/i.test(attrs) || DATA_TYPE_RE.test(attrs) || !body.trim()) continue;
-      // Normalise CRLF so a Windows checkout hashes the same as the Linux deploy.
-      const text = body.replace(/\r\n/g, '\n');
+      // (^|\s)src= so that data-src= (lazy-load attributes) is not mistaken for a script URL.
+      if (/(^|\s)src\s*=/i.test(attrs) || DATA_TYPE_RE.test(attrs) || !body.trim()) continue;
+      // Browsers normalise CRLF and lone CR to LF before checking a hash, so do the same
+      // (this also makes a Windows checkout hash the same as the Linux deploy).
+      const text = body.replace(/\r\n?/g, '\n');
       const hash = 'sha256-' + createHash('sha256').update(text, 'utf8').digest('base64');
       const entry = hashes.get(hash) || { pages: new Set(), preview: text.trim().slice(0, 60).replace(/\s+/g, ' ') };
       entry.pages.add(relative(root, file));
