@@ -6,3 +6,4 @@ wrangler.toml
 workers/
 .gitleaks.toml
 scripts/
+README.md
