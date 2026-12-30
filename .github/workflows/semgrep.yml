@@ -93,7 +93,7 @@ jobs:
       - name: Upload full-repo findings
         if: always()
         continue-on-error: ${{ runner.environment == 'self-hosted' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: semgrep-full-report
           path: semgrep-full.json
