@@ -37,6 +37,7 @@ The export also brings back WordPress leftovers. After every re-export:
 - Remove `<meta name="generator" ...>` from every page
 - Remove the "Hello world!", `x` and `x-2` cards and the `wp-embedded-content` blockquote and iframe blocks in `category/uncategorized/`
 - Delete the empty `window.location.href` files the export creates inside page directories (find them with `find . -name 'window.location.href'`)
+- In the `wp-importmap` script, point `@wordpress/interactivity` at the local file (`/wp-includes/js/dist/script-modules/interactivity/index.min<suffix>.js`, the same one the page's `modulepreload` uses). The export writes a live-domain URL that returns 404, which breaks the mobile menu
 - External `target="_blank"` links need `rel="noopener noreferrer"`, and links to LinkedIn use `https://`
 - Do **not** delete `wp-content/cache/wpo-minify/`: the pages load their CSS and JS from it
 
