@@ -17,18 +17,16 @@ import { join, relative } from 'node:path';
 const SKIP_DIRS = new Set(['.git', '.github', 'node_modules', '.wrangler', 'workers', 'scripts']);
 const HEADERS_FILE = '_headers';
 // The script-src policy lives on its own _headers line (the other directives are on a
-// second Content-Security-Policy-Report-Only line) so each line stays under Cloudflare's
+// second Content-Security-Policy line) so each line stays under Cloudflare's
 // 2,000 character per-line limit. This script owns the line that starts with script-src.
-const SCRIPT_LINE_RE = /^(\s*Content-Security-Policy-Report-Only: )script-src [^\r\n]*$/m;
+const SCRIPT_LINE_RE = /^(\s*Content-Security-Policy: )script-src [^\r\n]*$/m;
 const MAX_LINE = 2000;
 // Hosts allowed to serve external scripts. Hashes are appended after these.
 const SCRIPT_HOSTS = [
   "'self'",
   'https://www.googletagmanager.com',
   'https://www.google.com',
-  'https://www.gstatic.com',
-  // Staging loads WordPress script modules from the live domain; on prod this is 'self'.
-  'https://a4i.iiitb.ac.in'
+  'https://www.gstatic.com'
 ];
 // Data blocks CSP does not apply to. NOT importmap or speculationrules: CSP
 // checks those inline blocks too, so they are hashed like scripts.
@@ -71,7 +69,7 @@ const directive = 'script-src ' + [...SCRIPT_HOSTS, ...[...hashes.keys()].sort()
 
 const current = readFileSync(HEADERS_FILE, 'utf8');
 if (!SCRIPT_LINE_RE.test(current)) {
-  console.error(`No "Content-Security-Policy-Report-Only: script-src ..." line found in ${HEADERS_FILE}`);
+  console.error(`No "Content-Security-Policy: script-src ..." line found in ${HEADERS_FILE}`);
   process.exit(2);
 }
 const eol = current.includes('\r\n') ? '\r\n' : '\n';
